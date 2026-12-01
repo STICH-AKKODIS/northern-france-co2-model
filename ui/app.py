@@ -2469,6 +2469,10 @@ if st.session_state.generate_report_pdf_check and run_clicked:
     pdf_data.benchmark_df = benchmark_df
 
     pdf_data.baseline_result = baseline_result
+    pdf_data.material_fig = material_fig
+    pdf_data.display_comparison = display_comparison
+    pdf_data.sensitivity_fig = sensitivity_fig
+
     # generate the report and store it in the st session to be download after
     st.session_state.pdf_bytes = generate_pdf_report(pdf_data)
 
@@ -2479,5 +2483,6 @@ if st.session_state.generate_report_pdf_check and st.session_state.pdf_bytes is 
             "Download PDF report",
             st.session_state.pdf_bytes,
             file_name="STICH_report.pdf",
-            mime="application/pdf"
+            mime="application/pdf",
+            type="primary",
         )
