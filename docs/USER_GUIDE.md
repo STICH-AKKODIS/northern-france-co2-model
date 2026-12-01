@@ -73,7 +73,11 @@ For presentations:
 
 ## Download results
 
+### Data formats (CSV, JSON, ...)
 Each engineering tab provides a CSV download. The Environmental study tab provides its own CSV, and the Decision lab provides the full material comparison table. Command-line scenario outputs include `environmental_summary.csv`, `environmental_transport_benchmarks.csv` and `environmental_report.md`. The Transport tab also provides the full source audit and JSON summary for the selected case.
+
+### PDF report
+It's possible to generate a PDF report containing all informations from the displayed results. For that, above the "Run selected scenario", check the "Print PDF report" and then run the slected scenario. When the data are updated, a "Download PDF report" button will appear bellow the "Run selected scenario" button. Click it to download. 
 
 ## Recommended starting statement
 

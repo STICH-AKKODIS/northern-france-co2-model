@@ -8,10 +8,6 @@ from datetime import datetime
 
 import pandas as pd
 import plotly.graph_objects as go
-from streamlit import pdf
-
-
-from north_co2_model.model import ScenarioResult
 
 
 
@@ -34,7 +30,7 @@ def fmt_money(value: float) -> str:
 
 @dataclass
 class PDF_REPORT_INPUT:
-    # TODO Rework class definition
+    # TODO Rework class definition ?
     _title_index = 0
     _subtitle_index = 0
 
@@ -74,47 +70,47 @@ class PDF(FPDF):
         self.cell(0, 10, f"Page {self.page_no()}/{{nb}}", align="R")
 
 
-def writeSectionTitle(pdf: FPDF, pdf_data : PDF_REPORT_INPUT, titlename : str) -> None:
+def writeSectionTitle(pdf_doc: FPDF, pdf_data: PDF_REPORT_INPUT, titlename: str) -> None:
     """Function to write title in the report (level=0). Include set font, add to summary (Table Of Content) and increment title count and reset subtitle count.   !!! Warning : you must reset your font after calling it."""
     pdf_data._title_index += 1
     pdf_data._subtitle_index = 0
     
-    pdf.start_section(f"{pdf_data._title_index}. {titlename}", level=0)
-    pdf.set_font("NotoSerif", size=18)
-    pdf.multi_cell(0, 5, f"{pdf_data._title_index}. {titlename}", 
+    pdf_doc.start_section(f"{pdf_data._title_index}. {titlename}", level=0)
+    pdf_doc.set_font("NotoSerif", size=18)
+    pdf_doc.multi_cell(0, 5, f"{pdf_data._title_index}. {titlename}", 
                    new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
+    pdf_doc.ln(2)
 
 
-def writeSubSectionTitle(pdf : FPDF, pdf_data : PDF_REPORT_INPUT, subtitlename : str) -> None:
+def writeSubSectionTitle(pdf_doc: FPDF, pdf_data: PDF_REPORT_INPUT, subtitlename: str) -> None:
     """Function to write title in the report (level=1). Include set font, add to summary (Table Of Content) and increment subtitle count.   !!! Warning : you must reset your font after calling it."""
     pdf_data._subtitle_index += 1
 
-    pdf.start_section(f"{pdf_data._title_index}.{pdf_data._subtitle_index}.\t{subtitlename}", level=1)
-    pdf.set_font("NotoSerif", "B", size=11)
-    pdf.multi_cell(0, 5, f"{pdf_data._title_index}.{pdf_data._subtitle_index}. {subtitlename}", 
+    pdf_doc.start_section(f"{pdf_data._title_index}.{pdf_data._subtitle_index}.\t{subtitlename}", level=1)
+    pdf_doc.set_font("NotoSerif", "B", size=11)
+    pdf_doc.multi_cell(0, 5, f"{pdf_data._title_index}.{pdf_data._subtitle_index}. {subtitlename}", 
                    new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
+    pdf_doc.ln(2)
 
 
-def generate_pdf_section_overview(pdf, pdf_data) -> None:
+def generate_pdf_section_overview(pdf_doc, pdf_data) -> None:
     """ Function to generate the overview and key points of the STICH reporting """
     print(f"[PDF] Overview generation section")
 
     # start page content
-    writeSectionTitle(pdf, pdf_data, "Introduction")
+    writeSectionTitle(pdf_doc, pdf_data, "Introduction")
 
-    pdf.set_font("NotoSerif", size=11)
-    pdf.multi_cell(0, 5, f"{pdf_data.scenario['description']}", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(8)
+    pdf_doc.set_font("NotoSerif", size=11)
+    pdf_doc.multi_cell(0, 5, f"{pdf_data.scenario['description']}", new_x="LMARGIN", new_y="NEXT")
+    pdf_doc.ln(8)
     
     # Add key project infos
-    writeSubSectionTitle(pdf, pdf_data, "Key points")
-    pdf.set_font("NotoSerif", "B", size=11)
-    pdf.set_draw_color(0, 0, 0)
-    pdf.set_line_width(0.3)
+    writeSubSectionTitle(pdf_doc, pdf_data, "Key points")
+    pdf_doc.set_font("NotoSerif", "B", size=11)
+    pdf_doc.set_draw_color(0, 0, 0)
+    pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
-    with pdf.table(
+    with pdf_doc.table(
         # borders_layout="NO_HORIZONTAL_LINES",
         # cell_fill_color=(224, 235, 255),
         # cell_fill_mode=TableCellFillMode.ROWS,
@@ -132,14 +128,14 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
         headerRow.cell("Transport to sink")
 
         #Add decision table content
-        pdf.set_font("NotoSerif", "B", size=12)
+        pdf_doc.set_font("NotoSerif", "B", size=12)
         row1 = table.row()
         row1.min_height = 8
         row1.cell(f"{(pdf_data.summary['total_captured_before_purification_tpy'] / 1e6):.2f} Mt/y")
         row1.cell(f"{(pdf_data.summary['total_purified_co2_tpy'] / 1e6):.2f} Mt/y")
         row1.cell(f"{(pdf_data.summary['sink_received_after_pipeline_leakage_tpy'] / 1e6):.2f} Mt/y")
 
-        pdf.set_font("NotoSerif", "", size=10)
+        pdf_doc.set_font("NotoSerif", "", size=10)
         row2 = table.row()
         row2.cell(f"{fmt_money(pdf_data.summary['capture_capex_eur'])} CAPEX\n"
                   f"€{pdf_data.summary['capture_cost_eur_per_t_received']:.1f}/t received")
@@ -158,7 +154,7 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
             f"{pdf_data.summary['minimum_network_pressure_bar']:.1f} bar minimum\n"
             f"{pdf_data.summary['pipeline_material_label']}"
             )
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # ==========================================================
     # KPIs Suite
@@ -213,7 +209,7 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
         fill_color=(180, 180, 180),
     )
 
-    with pdf.table(
+    with pdf_doc.table(
         align="LEFT",
         col_widths=(50, 40, 80),
         width=190,
@@ -228,32 +224,32 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
         header.cell("Details")
 
         for label, value, details in kpis_main:
-            pdf.set_font("NotoSerif", "", 11)
+            pdf_doc.set_font("NotoSerif", "", 11)
             row = table.row()
             row.cell(label)
-            pdf.set_font("NotoSerif", "B", 11)
+            pdf_doc.set_font("NotoSerif", "B", 11)
             row.cell(value)
-            pdf.set_font("NotoSerif", "", 9)
+            pdf_doc.set_font("NotoSerif", "", 9)
             row.cell(details)
 
-    pdf.ln(5)
+    pdf_doc.ln(5)
 
 
     # Add decision table:
-    pdf.add_page()
-    writeSubSectionTitle(pdf, pdf_data, "Decision table")
-    pdf.set_font("NotoSerif", "", 11)
+    pdf_doc.add_page()
+    writeSubSectionTitle(pdf_doc, pdf_data, "Decision table")
+    pdf_doc.set_font("NotoSerif", "", 11)
 
-    pdf.set_y(pdf.get_y() + 2)  # add some vertical spacing between the table and the caption
-    pdf.multi_cell(0, 5, 
+    pdf_doc.set_y(pdf_doc.get_y() + 2)  # add some vertical spacing between the table and the caption
+    pdf_doc.multi_cell(0, 5, 
                    text=f"Independent gates are shown instead of a single composite score so that a strong result cannot hide a critical weakness.", 
                    new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
+    pdf_doc.ln(2)
 
-    pdf.set_draw_color(0, 0, 0)
-    pdf.set_line_width(0.3)
+    pdf_doc.set_draw_color(0, 0, 0)
+    pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
-    with pdf.table(
+    with pdf_doc.table(
         # borders_layout="NO_HORIZONTAL_LINES",
         # cell_fill_color=(224, 235, 255),
         # cell_fill_mode=TableCellFillMode.ROWS,
@@ -272,7 +268,7 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
         headerRow.cell("Management meaning")
 
         #Add decision table content
-        pdf.set_font("NotoSerif", size=10)
+        pdf_doc.set_font("NotoSerif", size=10)
         for data_row in pdf_data.decision_rows:
             row = table.row()
             row.cell(data_row["Decision gate"])
@@ -281,16 +277,16 @@ def generate_pdf_section_overview(pdf, pdf_data) -> None:
             row.cell(data_row["Management meaning"])
 
     
-def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the capture part of the STICH reporting """
     print(f"[PDF] Capture generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Capture section")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Capture section")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
-    pdf.write_html(
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    pdf_doc.write_html(
         """
         <p align="justify">
         <b>What happen here:</b>
@@ -300,12 +296,12 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
         </p>
         """
     )    
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # Note : possible refactoring with app.py with have the same graph
 
     # Add the capture vs emissions bar-graph (each site represented)
-    writeSubSectionTitle(pdf, pdf_data, "Capture vs emissions graph")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Capture vs emissions graph")
     fig_capture = go.Figure()
     fig_capture.add_trace(go.Bar(name="Emissions basis", x=pdf_data.capture_df["ID"], y=pdf_data.capture_df["Emissions basis (kt/y)"], marker_color="#B6C4CF"))
     fig_capture.add_trace(go.Bar(name="Captured", x=pdf_data.capture_df["ID"], y=pdf_data.capture_df["Captured (kt/y)"], marker_color=PDF_COLORS["capture"]))
@@ -322,10 +318,10 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
     image_data_capture = fig_capture.to_image(format="png", engine="kaleido")
     # Create an io.BytesIO object which can be used by FPDF2
     image = io.BytesIO(image_data_capture)
-    pdf.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
+    pdf_doc.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
 
     
-    writeSubSectionTitle(pdf, pdf_data, "Cost position graph")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Cost position graph")
     fig_cost = pdf_data.cost_figure
     fig_cost.update_layout(    #Already defined in creating fonction but may need changes between web page & pdf
         height=335,
@@ -340,17 +336,17 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
     image_data_cost = fig_cost.to_image(format="png", engine="kaleido")
     # Create an io.BytesIO object which can be used by FPDF2
     image = io.BytesIO(image_data_cost)
-    pdf.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
+    pdf_doc.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
 
 
     # Detailed data
-    pdf.add_page()
-    writeSubSectionTitle(pdf, pdf_data, "Detailed data")
-    pdf.set_draw_color(0, 0, 0)
-    pdf.set_line_width(0.3)
+    pdf_doc.add_page()
+    writeSubSectionTitle(pdf_doc, pdf_data, "Detailed data")
+    pdf_doc.set_draw_color(0, 0, 0)
+    pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     
-    with pdf.table(
+    with pdf_doc.table(
         # borders_layout="NO_HORIZONTAL_LINES",
         # cell_fill_color=(224, 235, 255),
         # cell_fill_mode=TableCellFillMode.ROWS,
@@ -361,7 +357,7 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
         width=190,
     ) as table:
         # Add table header
-        pdf.set_font("NotoSerif", size=11)
+        pdf_doc.set_font("NotoSerif", size=11)
         headerRow = table.row()
         headerRow.min_height = 8
         headerRow.cell("ID")
@@ -372,7 +368,7 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
 
         
         #Add table content
-        pdf.set_font("NotoSerif", size=10)
+        pdf_doc.set_font("NotoSerif", size=10)
         for data_row in pdf_data.capture_df.to_dict(orient="records"):
             row = table.row()
             row.cell(str(data_row["ID"]))
@@ -381,9 +377,9 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
             row.cell(str(data_row["Capture technology"]))
             row.cell(str(data_row["Maturity"]))
 
-    pdf.ln(8)   # vertical space between tables
+    pdf_doc.ln(8)   # vertical space between tables
 
-    with pdf.table(
+    with pdf_doc.table(
         # borders_layout="NO_HORIZONTAL_LINES",
         # cell_fill_color=(224, 235, 255),
         # cell_fill_mode=TableCellFillMode.ROWS,
@@ -394,7 +390,7 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
         width=190,
     ) as table:
         # Add table header
-        pdf.set_font("NotoSerif", size=8)
+        pdf_doc.set_font("NotoSerif", size=8)
         headerRow = table.row()
         headerRow.min_height = 8
         headerRow.cell("ID")
@@ -412,7 +408,7 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
         headerRow.cell("TRL")
 
         #Add table content
-        pdf.set_font("NotoSerif", size=10)
+        pdf_doc.set_font("NotoSerif", size=10)
         for data_row in pdf_data.capture_df.to_dict(orient="records"):
             row = table.row()
             row.cell(str(data_row["ID"]))
@@ -431,8 +427,8 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
 
     
     # Table results description and precisions
-    pdf.set_font("NotoSerif", "", size=11)
-    with pdf.offset_rendering() as dummy:
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    with pdf_doc.offset_rendering() as dummy:
         my_html = """
             <p align="justify">
             <u><font size="12">How the capture result is calculated:</font></u>
@@ -458,21 +454,21 @@ def generate_pdf_section_capture(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None
         dummy.write_html(my_html)
 
         if dummy.page_break_triggered:
-            pdf.add_page()
+            pdf_doc.add_page()
 
-        pdf.write_html(my_html)
+        pdf_doc.write_html(my_html)
 
 
-def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the purification part of the STICH reporting """
     print(f"[PDF] Purification generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Purification section")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Purification section")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
-    pdf.write_html(
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    pdf_doc.write_html(
         """
         <p align="justify">
         <b>What happen here::</b>
@@ -480,7 +476,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         </p>
         """
     )    
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # General metrics (purification)
     headings_style = FontFace(
@@ -507,7 +503,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         ),
     ]
 
-    with pdf.table(
+    with pdf_doc.table(
         align="LEFT",
         col_widths=(50, 40, 80),
         width=190,
@@ -516,30 +512,29 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         headings_style=headings_style,
     ) as table:
 
-        pdf.set_font("NotoSerif", "", 11)
+        pdf_doc.set_font("NotoSerif", "", 11)
         header = table.row()
         header.cell("Indicator")
         header.cell("Value")
 
         for label, value in kpis_purification:
-            pdf.set_font("NotoSerif", "", 11)
+            pdf_doc.set_font("NotoSerif", "", 11)
             row = table.row()
             row.cell(label)
-            pdf.set_font("NotoSerif", "B", 11)
+            pdf_doc.set_font("NotoSerif", "B", 11)
             row.cell(value)
 
-    pdf.ln(5)
+    pdf_doc.ln(5)
 
 
-    pdf.set_draw_color(0, 0, 0)
-    pdf.set_line_width(0.3)
+    pdf_doc.set_draw_color(0, 0, 0)
+    pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     
     # ==========================================================
     # Table 1 : General purification information
     # ==========================================================
-    # pdf.start_section("General purification information", level=1)
-    with pdf.table(
+    with pdf_doc.table(
         col_widths=(8, 35, 45, 28, 28, 33, 16),
         text_align=("LEFT", "LEFT", "LEFT", "LEFT", "CENTER", "CENTER", "CENTER"),
         headings_style=headings_style,
@@ -547,7 +542,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         width=190,
     ) as table:
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         headerRow = table.row()
         headerRow.min_height = 8
@@ -559,7 +554,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         headerRow.cell("Achieved-product benchmark")
         headerRow.cell("Safety screen")
 
-        pdf.set_font("NotoSerif", size=10)
+        pdf_doc.set_font("NotoSerif", size=10)
 
         for data_row in pdf_data.purification_df.to_dict(orient="records"):
             row = table.row()
@@ -571,20 +566,19 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
             row.cell(str(data_row["Achieved-product benchmark"]))
             row.cell(str(data_row["Safety screen"]))
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # ==========================================================
     # Table 2 : Product quality and safety
     # ==========================================================
-    # pdf.start_section("Product quality and safety", level=1)
-    with pdf.table(
+    with pdf_doc.table(
         col_widths=(10, 26, 24, 24, 21, 25, 21, 25, 19, 19, 19, 19),
         headings_style=headings_style,
         line_height=4.5,
         width=190,
     ) as table:
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         headerRow = table.row()
         headerRow.min_height = 10
@@ -601,7 +595,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         headerRow.cell("SOₓ (ppmv)")
         headerRow.cell("CO (ppmv)")
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         for data_row in pdf_data.purification_df.to_dict(orient="records"):
             row = table.row()
@@ -618,21 +612,20 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
             row.cell(f'{data_row["SOₓ (ppmv)"]:.1f}')
             row.cell(f'{data_row["CO (ppmv)"]:.1f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
     # ==========================================================
     # Table 3 : Product quality and safety flags
     # ==========================================================
-    # pdf.start_section("Product quality and safety flags", level=1)
-    with pdf.table(
+    with pdf_doc.table(
         col_widths=(8, 30, 150),
         headings_style=headings_style,
         line_height=4.5,
         width=190,
     ) as table:
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         headerRow = table.row()
         headerRow.min_height = 10
@@ -640,7 +633,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         headerRow.cell("Safety screen")
         headerRow.cell("Safety / quality flags")
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         for data_row in pdf_data.purification_df.to_dict(orient="records"):
             row = table.row()
@@ -648,20 +641,19 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
             row.cell(str(data_row["Safety screen"]))
             row.cell(str(data_row["Safety / quality flags"]))
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # ==========================================================
     # Table 4 : Energy and economics
     # ==========================================================
-    # pdf.start_section("Energy and economics", level=1)
-    with pdf.table(
+    with pdf_doc.table(
         col_widths=(8, 35, 28, 34, 22, 24, 20, 20),
         headings_style=headings_style,
         line_height=4.5,
         width=190,
     ) as table:
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         headerRow = table.row()
         headerRow.min_height = 10
@@ -674,7 +666,7 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
         headerRow.cell("Cost (€/t product)")
         headerRow.cell("CAPEX (€m)")
 
-        pdf.set_font("NotoSerif", size=9)
+        pdf_doc.set_font("NotoSerif", size=9)
 
         for data_row in pdf_data.purification_df.to_dict(orient="records"):
             row = table.row()
@@ -687,28 +679,28 @@ def generate_pdf_section_purification(pdf : PDF, pdf_data : PDF_REPORT_INPUT) ->
             row.cell(f'{data_row["Cost (€/t product)"]:.1f}')
             row.cell(f'{data_row["CAPEX (€m)"]:.1f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
-def generate_pdf_section_ProductQualityScreen(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_ProductQualityScreen(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the product quality screen part of the STICH reporting """
     print(f"[PDF] Product quality screen generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Product quality screen")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Product quality screen")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
-    pdf.multi_cell(0, 5, f"The dashboard checks 6 of 27 components in the selected public cargo benchmark (22% coverage). Passing this screen is not a substitute for a complete compositional assay, a Dunkerque pipeline specification or a shipper agreement.", 
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    pdf_doc.multi_cell(0, 5, f"The dashboard checks 6 of 27 components in the selected public cargo benchmark (22% coverage). Passing this screen is not a substitute for a complete compositional assay, a Dunkerque pipeline specification or a shipper agreement.", 
                    new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     
-    pdf.set_draw_color(0, 0, 0)
-    pdf.set_line_width(0.3)
+    pdf_doc.set_draw_color(0, 0, 0)
+    pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     
-    with pdf.table(
+    with pdf_doc.table(
         col_widths=(45, 25, 25, 30, 40),
         text_align=("LEFT", "RIGHT", "LEFT", "LEFT", "LEFT"),
         headings_style=headings_style,
@@ -716,7 +708,7 @@ def generate_pdf_section_ProductQualityScreen(pdf : PDF, pdf_data : PDF_REPORT_I
         width=190,
     ) as table:
 
-        pdf.set_font("NotoSerif", size=11)
+        pdf_doc.set_font("NotoSerif", size=11)
         headerRow = table.row()
         headerRow.min_height = 10
         headerRow.cell("Component")
@@ -726,7 +718,7 @@ def generate_pdf_section_ProductQualityScreen(pdf : PDF, pdf_data : PDF_REPORT_I
         headerRow.cell("Model status")
         headerRow.cell("Validation")
 
-        pdf.set_font("NotoSerif", size=11)
+        pdf_doc.set_font("NotoSerif", size=11)
         for limit in pdf_data.inputs.reference_product_limits:
             row = table.row()
             row.cell(str(limit.component))
@@ -736,19 +728,19 @@ def generate_pdf_section_ProductQualityScreen(pdf : PDF, pdf_data : PDF_REPORT_I
             row.cell("Screened" if limit.screened_in_model else "Assay required")
             row.cell(str(limit.validation_status))
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
-def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the transport part of the STICH reporting """
     print(f"[PDF] Transport generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Transport section")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Transport section")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
-    pdf.write_html(
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    pdf_doc.write_html(
         """
         <p align="justify">
         <b>What happen here:</b>
@@ -756,10 +748,9 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         </p>
         """
     )    
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
-    # pdf.start_section("Pipeline representation", level=1)
     fig_pipeline = pdf_data.pipeline_figure
     fig_pipeline.update_layout(    #Already defined in creating fonction but may need changes between web page & pdf
         margin={"l": 50, "r": 20, "t": 30, "b": 40},
@@ -768,10 +759,10 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
     image_data_cost = fig_pipeline.to_image(format="png", engine="kaleido")
     # Create an io.BytesIO object which can be used by FPDF2
     image = io.BytesIO(image_data_cost)
-    pdf.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
+    pdf_doc.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
 
     
-    pdf.set_font("NotoSerif", "", size=11)
+    pdf_doc.set_font("NotoSerif", "", size=11)
     route_basis_text = (
         "The route geometry is imported from GIS CSVs with straight connectors where necessary. "
         "Supplied QGIS Z values are used; missing Z values default to zero, "
@@ -779,7 +770,7 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         if pdf_data.summary["transport_network_mode"] == "user_defined_trajectory"
         else "The path is an optimized screening topology, not a surveyed right-of-way."
     )
-    pdf.write_html(
+    pdf_doc.write_html(
         f"""
         <p align="justify">
         <b>Precision boundary:</b>
@@ -788,13 +779,12 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         """
     )    
 
-    pdf.add_page()
+    pdf_doc.add_page()
 
 
     # ==========================================================
     # Pipeline transport KPIs
     # ==========================================================
-    # pdf.start_section("Pipeline transport KPIs", level=1)
 
     diameters = [row["nominal_diameter_mm"] for row in pdf_data.result.pipeline_segments]
     max_velocity = max(
@@ -845,7 +835,7 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
     ]
 
     # Transport KPI title
-    writeSubSectionTitle(pdf, pdf_data, "Pipeline transport KPIs")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Pipeline transport KPIs")
 
     headings_style = FontFace(
         emphasis="BOLD",
@@ -853,7 +843,7 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         fill_color=(180, 180, 180),
     )
 
-    with pdf.table(
+    with pdf_doc.table(
         align="LEFT",
         col_widths=(85, 45),
         width=130,
@@ -866,20 +856,20 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         header.cell("Indicator")
         header.cell("Value")
 
-        pdf.set_font("NotoSerif", "", 11)
+        pdf_doc.set_font("NotoSerif", "", 11)
         for label, value in kpis:
             row = table.row()
             row.cell(label)
             row.cell(value)
 
-    pdf.ln(5)
+    pdf_doc.ln(5)
 
 
     
     # ==========================================================
     # Table 1 : Pipeline Route & geometry
     # ==========================================================
-    with pdf.unbreakable() as pdf_table1:
+    with pdf_doc.unbreakable() as pdf_table1:
         writeSubSectionTitle(pdf_table1, pdf_data, "Pipeline Route & geometry")
         pdf_table1.set_font("NotoSerif", "", 11)
 
@@ -913,13 +903,13 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
                 row.cell(f'{data_row["Plan route (km)"]:.3f}')
                 row.cell(f'{data_row["Elevation ΔZ (m)"]:+.1f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     
     # ==========================================================
     # Table 2 : Flow rate & stream composition
     # ==========================================================
-    with pdf.unbreakable() as pdf_table2:
+    with pdf_doc.unbreakable() as pdf_table2:
         writeSubSectionTitle(pdf_table2, pdf_data, "Flow rate & stream composition")
         pdf_table2.set_font("NotoSerif", "", 11)
 
@@ -950,13 +940,13 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
                 row.cell(f'{data_row["PR Z (-)"]:.4f}')
                 row.cell(f'{data_row["EOS P-ref (bar)"]:.1f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
     # ==========================================================
     # Table 3 : Pipeline sizing
     # ==========================================================
-    with pdf.unbreakable() as pdf_table3:
+    with pdf_doc.unbreakable() as pdf_table3:
         pdf_table3.set_font("NotoSerif", "B", 12)
         writeSubSectionTitle(pdf_table3, pdf_data, "Pipeline sizing")
         pdf_table3.set_font("NotoSerif", "", 11)
@@ -986,13 +976,13 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
                 row.cell(f'{data_row["Steel (t)"]:,.0f}'.replace(",", " ")) # replace is for thousand separator
                 row.cell(f'{data_row["Velocity (m/s)"]:.2f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     
     # ==========================================================
     # Table 4 : Pipeline hydraulics and cost
     # ==========================================================
-    with pdf.unbreakable() as pdf_table4:
+    with pdf_doc.unbreakable() as pdf_table4:
         writeSubSectionTitle(pdf_table4, pdf_data, "Pipeline hydraulics and cost")
         pdf_table4.set_font("NotoSerif", "", 11)
 
@@ -1024,12 +1014,12 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
                 
                 row.cell(f'{data_row["CAPEX (€m)"]:.1f}')
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
-    pdf.set_font("NotoSerif", "", size=11)
+    pdf_doc.set_font("NotoSerif", "", size=11)
     # Use this to check if we can have all the precision in one texte group, tu avoid page break in the middle of the text
-    with pdf.offset_rendering() as dummy:
+    with pdf_doc.offset_rendering() as dummy:
         if pdf_data.summary["transport_network_mode"] == "user_defined_trajectory":
             my_html= f"""
                 <p align="justify">
@@ -1067,22 +1057,22 @@ def generate_pdf_section_transport(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> No
         dummy.write_html(my_html2)
 
     if dummy.page_break_triggered:
-        pdf.add_page()
+        pdf_doc.add_page()
 
-    pdf.write_html(my_html)
-    pdf.write_html(my_html2)
+    pdf_doc.write_html(my_html)
+    pdf_doc.write_html(my_html2)
 
 
-def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_environmental_study(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the environmental study part of the STICH reporting """
     print(f"[PDF] Environmental study generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Environmental study section")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Environmental study section")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
-    pdf.write_html(
+    pdf_doc.set_font("NotoSerif", "", size=11)
+    pdf_doc.write_html(
         """
         <p align="justify">
         <b>What happen here:</b>
@@ -1090,10 +1080,10 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         </p>
         """
     )    
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
-    writeSubSectionTitle(pdf, pdf_data, "Environmental KPIs")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Environmental KPIs")
 
     rows = [
         ["Lifecycle net CO2 avoided",
@@ -1115,8 +1105,7 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         fill_color=(180, 180, 180),
     )
 
-    # pdf.start_section("Environmental KPI", level=1)
-    with pdf.table(
+    with pdf_doc.table(
         align="LEFT",
         col_widths=(55, 45),
         width=100,
@@ -1128,15 +1117,15 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         table.row().cell("Indicator")
         table.rows[-1].cell("Value")
 
-        pdf.set_font("NotoSerif", "", 11)
+        pdf_doc.set_font("NotoSerif", "", 11)
         for label, value in rows:
             row = table.row()
             row.cell(label)
             row.cell(value)
     
-    pdf.ln(6)
+    pdf_doc.ln(6)
 
-    writeSubSectionTitle(pdf, pdf_data, "Energy demand")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Energy demand")
 
     rows = [
         [
@@ -1156,14 +1145,14 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         ],
     ]
 
-    pdf.set_font("NotoSerif", "B", 12)
+    pdf_doc.set_font("NotoSerif", "B", 12)
     headings_style = FontFace(
         emphasis="BOLD",
         color=255,
         fill_color=(180, 180, 180),
     )
 
-    with pdf.table(
+    with pdf_doc.table(
         align="LEFT",
         col_widths=(45, 50, 50),
         width=100,
@@ -1176,7 +1165,7 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         table.rows[-1].cell("Capture")
         table.rows[-1].cell("Purification")
 
-        pdf.set_font("NotoSerif", "", 11)
+        pdf_doc.set_font("NotoSerif", "", 11)
 
         for label, capture, purification in rows:
             row = table.row()
@@ -1184,15 +1173,15 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
             row.cell(capture)
             row.cell(purification)
 
-    pdf.ln(6)
+    pdf_doc.ln(6)
 
 
 
     # Add figure
-    pdf.set_font("NotoSerif", "B", 12)
-    writeSubSectionTitle(pdf, pdf_data, "Modeled annual climate-burden breakdown")
+    pdf_doc.set_font("NotoSerif", "B", 12)
+    writeSubSectionTitle(pdf_doc, pdf_data, "Modeled annual climate-burden breakdown")
     
-    pdf.set_font("NotoSerif", "", 11)
+    pdf_doc.set_font("NotoSerif", "", 11)
     fig_env = pdf_data.env_fig
     fig_env.update_layout(    #Already defined in creating fonction but may need changes between web page & pdf
         margin={"l": 50, "r": 80, "t": 10, "b": 160},
@@ -1202,26 +1191,26 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
     image_data_cost = fig_env.to_image(format="png", engine="kaleido")
     # Create an io.BytesIO object which can be used by FPDF2
     image = io.BytesIO(image_data_cost)
-    pdf.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
+    pdf_doc.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
 
 
-    pdf.add_page()
+    pdf_doc.add_page()
 
 
     # ==========================================================
     # Table : Transport lifecycle benchmark
     # ==========================================================
-    writeSubSectionTitle(pdf, pdf_data, "Transport lifecycle benchmark")
-    pdf.set_font("NotoSerif", "", 11)
-    pdf.write_html(
+    writeSubSectionTitle(pdf_doc, pdf_data, "Transport lifecycle benchmark")
+    pdf_doc.set_font("NotoSerif", "", 11)
+    pdf_doc.write_html(
         f"""
         <p align="justify">
         Assessment year: {pdf_data.summary['environmental_assessment_year']}. The dense-pipeline factor is compared on a tonne-kilometre basis with alternative transport modes. Pipeline construction is included only for segments marked as new/costed.", 
         </p>
         """)
-    pdf.ln(2)
+    pdf_doc.ln(2)
 
-    with pdf.unbreakable() as pdf_table:
+    with pdf_doc.unbreakable() as pdf_table:
 
         with pdf_table.table(
             col_widths=(30, 30, 30, 25, 30),
@@ -1249,11 +1238,11 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
                 row.cell(f'{data_row["pipeline_intensity_reduction_fraction"]:.0%}')
                 row.cell(f'{data_row["avoided_transport_emissions_tco2e_per_year"]:,.0f}'.replace(",", " ")) # replace is for thousand separator
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
-    writeSubSectionTitle(pdf, pdf_data, "Environmental-study assumptions and limitations")
-    pdf.set_font("NotoSerif", "", 11)
-    pdf.write_html(
+    writeSubSectionTitle(pdf_doc, pdf_data, "Environmental-study assumptions and limitations")
+    pdf_doc.set_font("NotoSerif", "", 11)
+    pdf_doc.write_html(
         f"""
         <p><b>Pipeline use-phase climate factor: </b>
         {pdf_data.summary['environmental_pipeline_use_factor_gco2e_per_tkm']:.1f} g CO₂-eq/tkm
@@ -1275,33 +1264,33 @@ def generate_pdf_section_environmental_study(pdf : PDF, pdf_data : PDF_REPORT_IN
         </p>
         """
     )
-    pdf.ln(6)
+    pdf_doc.ln(6)
     for item in pdf_data.summary["environmental_limitations"]:
-        pdf.multi_cell(0, 5, f"- {item}", 
+        pdf_doc.multi_cell(0, 5, f"- {item}", 
             new_x="LMARGIN", new_y="NEXT")
-        pdf.ln(2)
+        pdf_doc.ln(2)
     
 
-def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
+def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> None:
     """ Function to generate the decision lab part of the STICH reporting """
     print(f"[PDF] Decision lab generation section")
 
-    pdf.add_page()
-    writeSectionTitle(pdf, pdf_data, "Decision lab section")
+    pdf_doc.add_page()
+    writeSectionTitle(pdf_doc, pdf_data, "Decision lab section")
 
     # Section description
-    pdf.set_font("NotoSerif", "", size=11)
+    pdf_doc.set_font("NotoSerif", "", size=11)
     
-    pdf.write_html(
+    pdf_doc.write_html(
         """
         <p align="justify">
         <b>Management question: </b>
         which pipeline material gives the most useful balance of cost, carbon and robustness, and which assumptions move the decision most? The material comparison holds the selected topology and hydraulic diameters fixed so the trade-off remains understandable.
         </p>
         """)
-    pdf.ln(4)
+    pdf_doc.ln(4)
     
-    writeSubSectionTitle(pdf, pdf_data, "Selected source configurations")
+    writeSubSectionTitle(pdf_doc, pdf_data, "Selected source configurations")
     
     active_rows = [row for row in pdf_data.result.source_results if row["potential_product_co2_tpy"] > 0]
     baseline_source_lookup = {
@@ -1315,7 +1304,7 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
     # ==========================================================
     # Table 1 : Technology and their efficiency
     # ==========================================================
-    with pdf.unbreakable() as pdf_table1:
+    with pdf_doc.unbreakable() as pdf_table1:
         # pdf_table1.set_font("NotoSerif", "B", 12)
         # pdf_table1.multi_cell(0, 5, f"Pipeline Route & geometry", 
         #                 new_x="LMARGIN", new_y="NEXT")
@@ -1347,12 +1336,12 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
                 row.cell(str(data_row["purification_train"]))
                 row.cell(f"{(data_row["purification_recovery"] * 100):.1f}%")
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
     # ==========================================================
     # Table 2 : Target quality
     # ==========================================================
-    with pdf.unbreakable() as pdf_table2:
+    with pdf_doc.unbreakable() as pdf_table2:
         # pdf_table1.set_font("NotoSerif", "B", 12)
         # pdf_table1.multi_cell(0, 5, f"Pipeline Route & geometry", 
         #                 new_x="LMARGIN", new_y="NEXT")
@@ -1396,12 +1385,12 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
                 row.cell(f"{((data_row["allocated_product_co2_tpy"] - baseline_source_lookup[data_row["source_id"]]["allocated_product_co2_tpy"])/ 1000.0):.1f}")
                 row.cell(f"{(data_row["source_process_lifecycle_emissions_tpy"] / 1000.0):.1f}")
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
     
     # ==========================================================
     # Table 3 : 
     # ==========================================================
-    with pdf.unbreakable() as pdf_table3:
+    with pdf_doc.unbreakable() as pdf_table3:
         # pdf_table3.set_font("NotoSerif", "B", 12)
         # pdf_table3.multi_cell(0, 5, f"Pipeline Route & geometry", 
         #                 new_x="LMARGIN", new_y="NEXT")
@@ -1436,12 +1425,12 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
                 row.cell(f"{source_cost_vs_default:.1f}%")
                 row.cell(str(data_row["receiver_quality_status"]))
                 row.cell(str(data_row["process_safety_screen_status"]))
-    pdf.ln(8)
+    pdf_doc.ln(8)
     
     # ==========================================================
     # Graph 1 : 
     # ==========================================================
-    with pdf.unbreakable() as pdf_graph1:
+    with pdf_doc.unbreakable() as pdf_graph1:
         writeSubSectionTitle(pdf_graph1, pdf_data, "Pipeline material trade-off · lower-left is preferable")
         pdf_graph1.set_font("NotoSerif", "", 11)
 
@@ -1455,9 +1444,9 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
         image_data_cost = material_fig.to_image(format="png", engine="kaleido")
         # Create an io.BytesIO object which can be used by FPDF2
         image = io.BytesIO(image_data_cost)
-        pdf_graph1.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
+        pdf_graph1.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
 
-    pdf.ln(8)
+    pdf_doc.ln(8)
 
 
     columns = [
@@ -1478,7 +1467,7 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
     # ==========================================================
     # Table 4 : 
     # ==========================================================
-    with pdf.unbreakable() as pdf_table4:
+    with pdf_doc.unbreakable() as pdf_table4:
         # pdf_table4.set_font("NotoSerif", "B", 12)
         # pdf_table4.multi_cell(0, 5, f"Pipeline Route & geometry", 
         #                 new_x="LMARGIN", new_y="NEXT")
@@ -1551,12 +1540,12 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
                 row.cell(f"{row_data['Chain cost (€/t avoided)']:.4f}")
                 row.cell(f"{row_data['Annual value headroom (€m/y)']:.2f}")
                 row.cell(f"{row_data['Simple payback (y)']:.1f}")
-    pdf.ln(8)
+    pdf_doc.ln(8)
     
     # ==========================================================
     # Graph 2 : 
     # ==========================================================
-    with pdf.unbreakable() as pdf_graph2:
+    with pdf_doc.unbreakable() as pdf_graph2:
         writeSubSectionTitle(pdf_graph2, pdf_data, "One-at-a-time cost exposure for a ±20% input change")
         pdf_graph2.set_font("NotoSerif", "", 11)
 
@@ -1570,8 +1559,8 @@ def generate_pdf_section_decisionLab(pdf: PDF, pdf_data: PDF_REPORT_INPUT) -> No
         image_data_cost = sensitivity_fig.to_image(format="png", engine="kaleido")
         # Create an io.BytesIO object which can be used by FPDF2
         image = io.BytesIO(image_data_cost)
-        pdf_graph2.image(image, w=pdf.epw)  # Width of the image is equal to the width of the page
-    pdf.ln(8)
+        pdf_graph2.image(image, w=pdf_doc.epw)  # Width of the image is equal to the width of the page
+    pdf_doc.ln(8)
 
 
 
@@ -1584,62 +1573,62 @@ def generate_pdf_report(pdf_data : PDF_REPORT_INPUT) -> bytes:
     print(f"[PDF] Reporting generation")
     
     # Instantiation of inherited class
-    pdf = PDF()
+    pdf_doc = PDF()
     
     # Set FONT to NotoSerif to support (CO)₂ ₃ ₄ (subscripts) and ² ³ (superscripts)
-    pdf.add_font(
+    pdf_doc.add_font(
         family="NotoSerif",
         style="",
         fname=r"ressources\NotoSerif-Regular.ttf"
     )
 
-    pdf.add_font(
+    pdf_doc.add_font(
         family="NotoSerif",
         style="B",
         fname=r"ressources\NotoSerif-Bold.ttf"
     )
 
-    pdf.add_font(
+    pdf_doc.add_font(
         family="NotoSerif",
         style="I",
         fname=r"ressources\NotoSerif-Italic.ttf"
     )
 
-    pdf.add_font(
+    pdf_doc.add_font(
         family="NotoSerif",
         style="BI",
         fname=r"ressources\NotoSerif-BoldItalic.ttf"
     )
-    pdf.set_font("NotoSerif", size=11)
+    pdf_doc.set_font("NotoSerif", size=11)
 
     
     # Setup meta datas & header / footer
-    pdf.set_subject("Modelisation STICH")
-    pdf.set_title(f"Northern France CO₂ chain\n{pdf_data.scenarioLabel}")
-    pdf.set_author("Akkodis Research - STICH Project")
-    pdf.set_creation_date(datetime.now())
+    pdf_doc.set_subject("Modelisation STICH")
+    pdf_doc.set_title(f"Northern France CO₂ chain\n{pdf_data.scenarioLabel}")
+    pdf_doc.set_author("Akkodis Research - STICH Project")
+    pdf_doc.set_creation_date(datetime.now())
     
-    pdf.add_page()
+    pdf_doc.add_page()
     # reserve 1st page for summary (TOC=Table of Contents)
-    toc_page = pdf.page_no()
+    toc_page = pdf_doc.page_no()
     
-    pdf.insert_toc_placeholder(
+    pdf_doc.insert_toc_placeholder(
         render_toc_function=TableOfContents().render_toc,
         pages=1
     )
     
     # Generation of each sub-part of the report (capture, purification, transport, etc.)
-    generate_pdf_section_overview(pdf, pdf_data)
-    generate_pdf_section_capture(pdf, pdf_data)
-    generate_pdf_section_purification(pdf, pdf_data)
-    generate_pdf_section_ProductQualityScreen(pdf, pdf_data)
-    generate_pdf_section_transport(pdf, pdf_data)
-    generate_pdf_section_environmental_study(pdf, pdf_data)
-    generate_pdf_section_decisionLab(pdf, pdf_data)
+    generate_pdf_section_overview(pdf_doc, pdf_data)
+    generate_pdf_section_capture(pdf_doc, pdf_data)
+    generate_pdf_section_purification(pdf_doc, pdf_data)
+    generate_pdf_section_ProductQualityScreen(pdf_doc, pdf_data)
+    generate_pdf_section_transport(pdf_doc, pdf_data)
+    generate_pdf_section_environmental_study(pdf_doc, pdf_data)
+    generate_pdf_section_decisionLab(pdf_doc, pdf_data)
 
     # Generate the final PDF file
     print(f"[PDF] Fin reporting generation")
-    return bytes(pdf.output())
+    return bytes(pdf_doc.output())
 
 
 
