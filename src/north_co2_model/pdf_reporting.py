@@ -111,13 +111,10 @@ def generate_pdf_section_overview(pdf_doc, pdf_data) -> None:
     pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     with pdf_doc.table(
-        # borders_layout="NO_HORIZONTAL_LINES",
-        # cell_fill_color=(224, 235, 255),
-        # cell_fill_mode=TableCellFillMode.ROWS,
         col_widths=(30, 30, 30),
+        text_align=("LEFT", "LEFT", "LEFT"),
         headings_style=headings_style,
         line_height=5,
-        text_align=("LEFT", "LEFT", "LEFT"),
         width=130,
     ) as table:
         # Add decision table header
@@ -212,9 +209,9 @@ def generate_pdf_section_overview(pdf_doc, pdf_data) -> None:
     with pdf_doc.table(
         align="LEFT",
         col_widths=(50, 40, 80),
+        text_align=("LEFT", "CENTER", "LEFT"),
         width=190,
         line_height=5,
-        text_align=("LEFT", "CENTER", "LEFT"),
         headings_style=headings_style,
     ) as table:
 
@@ -250,13 +247,10 @@ def generate_pdf_section_overview(pdf_doc, pdf_data) -> None:
     pdf_doc.set_line_width(0.3)
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     with pdf_doc.table(
-        # borders_layout="NO_HORIZONTAL_LINES",
-        # cell_fill_color=(224, 235, 255),
-        # cell_fill_mode=TableCellFillMode.ROWS,
         col_widths=(30, 12, 30, 50),
+        text_align=("LEFT", "LEFT", "LEFT", "LEFT"),
         headings_style=headings_style,
         line_height=4.5,
-        text_align=("LEFT", "LEFT", "LEFT", "LEFT"),
         width=190,
     ) as table:
         # Add decision table header
@@ -347,13 +341,9 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
     headings_style = FontFace(emphasis="BOLD", color=255, fill_color=(180, 180, 180))
     
     with pdf_doc.table(
-        # borders_layout="NO_HORIZONTAL_LINES",
-        # cell_fill_color=(224, 235, 255),
-        # cell_fill_mode=TableCellFillMode.ROWS,
         col_widths=(6, 30, 15, 30, 20, 20),
         headings_style=headings_style,
         line_height=6,
-        # text_align=("LEFT"),
         width=190,
     ) as table:
         # Add table header
@@ -382,13 +372,10 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
     pdf_doc.ln(8)   # vertical space between tables
 
     with pdf_doc.table(
-        # borders_layout="NO_HORIZONTAL_LINES",
-        # cell_fill_color=(224, 235, 255),
-        # cell_fill_mode=TableCellFillMode.ROWS,
-        col_widths=(9, 26, 22, 20, 26, 24, 22, 22, 20, 20, 16, 20, 6),
+        col_widths=(9, 26, 22, 20, 26, 24, 22, 22, 20, 20, 18, 20, 6),
+        text_align=("LEFT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
         headings_style=headings_style,
         line_height=6,
-        # text_align=("LEFT"),
         width=190,
     ) as table:
         # Add table header
@@ -396,18 +383,18 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
         headerRow = table.row()
         headerRow.min_height = 8
         headerRow.cell("ID")
-        headerRow.cell("Emissions basis (kt/y)")
-        headerRow.cell("Captured (kt/y)")
-        headerRow.cell("Capture rate")
-        headerRow.cell("Availability")
-        headerRow.cell("Electricity (MWh/t captured)")
-        headerRow.cell("Steam (GJ/t captured)")
-        headerRow.cell("Cooling (GJ/t captured)")
-        headerRow.cell("Solvent makeup (kg/t)")
-        headerRow.cell("Wet product CO₂ (mol-%)")
-        headerRow.cell("CAPEX (€m)")
-        headerRow.cell("Cost (€/t product)")
-        headerRow.cell("TRL")
+        headerRow.cell("Emissions basis (kt/y)", align="C")
+        headerRow.cell("Captured (kt/y)", align="C")
+        headerRow.cell("Capture rate", align="C")
+        headerRow.cell("Availability", align="C")
+        headerRow.cell("Electricity (MWh/t captured)", align="C")
+        headerRow.cell("Steam (GJ/t captured)", align="C")
+        headerRow.cell("Cooling (GJ/t captured)", align="C")
+        headerRow.cell("Solvent makeup (kg/t)", align="C")
+        headerRow.cell("Wet product CO₂ (mol-%)", align="C")
+        headerRow.cell("CAPEX (€m)", align="C")
+        headerRow.cell("Cost (€/t product)", align="C")
+        headerRow.cell("TRL", align="C")
 
         #Add table content
         pdf_doc.set_font("NotoSerif", size=10)
@@ -508,9 +495,9 @@ def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) 
     with pdf_doc.table(
         align="LEFT",
         col_widths=(50, 40, 80),
+        text_align=("LEFT", "LEFT", "LEFT"),
         width=190,
         line_height=5,
-        text_align=("LEFT", "LEFT", "LEFT"),
         headings_style=headings_style,
     ) as table:
 
@@ -573,46 +560,75 @@ def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) 
     # ==========================================================
     # Table 2 : Product quality and safety
     # ==========================================================
-    with pdf_doc.table(
-        col_widths=(10, 26, 24, 24, 21, 25, 21, 25, 19, 19, 19, 19),
-        headings_style=headings_style,
-        line_height=4.5,
-        width=190,
-    ) as table:
+    with pdf_doc.unbreakable() as pdf_doc_table2:
+        with pdf_doc_table2.table(
+            col_widths=(10, 26, 24, 24, 21, 25, 21, 25, 19, 19, 19, 19),
+            text_align=("LEFT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
+            headings_style=headings_style,
+            line_height=4.5,
+            num_heading_rows=3,
+            width=190,
+        ) as table:
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table2.set_font("NotoSerif", size=9)
 
-        headerRow = table.row()
-        headerRow.min_height = 10
-        headerRow.cell("ID")
-        headerRow.cell("Captured feed (kt/y)")
-        headerRow.cell("Product (kt/y)")
-        headerRow.cell("Recovery")
-        headerRow.cell("Target CO₂ (mol-%)")
-        headerRow.cell("Achieved CO₂ (mol-%)")
-        headerRow.cell("Target H₂O (ppmv)")
-        headerRow.cell("Achieved H₂O (ppmv)")
-        headerRow.cell("O₂ (ppmv)")
-        headerRow.cell("NOₓ (ppmv)")
-        headerRow.cell("SOₓ (ppmv)")
-        headerRow.cell("CO (ppmv)")
+            headerRow = table.row()
+            headerRow.min_height = 5
+            headerRow.cell("ID", rowspan=3)
+            headerRow.cell("Captured feed", rowspan=2, align="C")
+            headerRow.cell("Product", rowspan=2, align="C")
+            headerRow.cell("Recovery", rowspan=2, align="C")
+            headerRow.cell("CO₂", colspan=2, align="C")
+            headerRow.cell("H₂O", colspan=2, align="C")
+            headerRow.cell("O₂", rowspan=2, align="C")
+            headerRow.cell("NOₓ", rowspan=2, align="C")
+            headerRow.cell("SOₓ", rowspan=2, align="C")
+            headerRow.cell("CO", rowspan=2, align="C")
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            headerRow2 = table.row()
+            headerRow2.min_height = 5
+            headerRow2.cell("Target", align="C")
+            headerRow2.cell("Achieved", align="C")
+            headerRow2.cell("Target", align="C")
+            headerRow2.cell("Achieved", align="C")
 
-        for data_row in pdf_data.purification_df.to_dict(orient="records"):
-            row = table.row()
-            row.cell(str(data_row["ID"]))
-            row.cell(f'{data_row["Captured feed (kt/y)"]:.1f}')
-            row.cell(f'{data_row["Product (kt/y)"]:.1f}')
-            row.cell(f'{data_row["Recovery"]:.1%}')
-            row.cell(f'{data_row["Target CO₂ (mol-%)"]:.3f}')
-            row.cell(f'{data_row["Achieved CO₂ (mol-%)"]:.3f}')
-            row.cell(f'{data_row["Target H₂O (ppmv)"]:.1f}')
-            row.cell(f'{data_row["Achieved H₂O (ppmv)"]:.1f}')
-            row.cell(f'{data_row["O₂ (ppmv)"]:.1f}')
-            row.cell(f'{data_row["NOₓ (ppmv)"]:.1f}')
-            row.cell(f'{data_row["SOₓ (ppmv)"]:.1f}')
-            row.cell(f'{data_row["CO (ppmv)"]:.1f}')
+            headerRow3_units = table.row()
+            headerRow3_units.min_height = 5
+            headerRow3_units.cell("[kt/y]", align="C")
+            headerRow3_units.cell("[kt/y]", align="C")
+            headerRow3_units.cell("[%]", align="C")
+            # CO₂
+            headerRow3_units.cell("[mol-%]", align="C")
+            headerRow3_units.cell("[mol-%]", align="C")
+            # H₂O
+            headerRow3_units.cell("[ppmv]", align="C")
+            headerRow3_units.cell("[ppmv]", align="C")
+            # O₂
+            headerRow3_units.cell("[ppmv]", align="C")
+            # NOₓ
+            headerRow3_units.cell("[ppmv]", align="C")
+            # SOₓ
+            headerRow3_units.cell("[ppmv]", align="C")
+            # CO
+            headerRow3_units.cell("[ppmv]", align="C")
+
+
+            pdf_doc_table2.set_font("NotoSerif", size=9)
+
+            for data_row in pdf_data.purification_df.to_dict(orient="records"):
+                row = table.row()
+                row.cell(str(data_row["ID"]))
+                row.cell(f'{data_row["Captured feed (kt/y)"]:.1f}')
+                row.cell(f'{data_row["Product (kt/y)"]:.1f}')
+                row.cell(f'{data_row["Recovery"]:.1%}')
+                row.cell(f'{data_row["Target CO₂ (mol-%)"]:.3f}')
+                row.cell(f'{data_row["Achieved CO₂ (mol-%)"]:.3f}')
+                row.cell(f'{data_row["Target H₂O (ppmv)"]:.1f}')
+                row.cell(f'{data_row["Achieved H₂O (ppmv)"]:.1f}')
+                row.cell(f'{data_row["O₂ (ppmv)"]:.1f}')
+                row.cell(f'{data_row["NOₓ (ppmv)"]:.1f}')
+                row.cell(f'{data_row["SOₓ (ppmv)"]:.1f}')
+                row.cell(f'{data_row["CO (ppmv)"]:.1f}')
 
     pdf_doc.ln(8)
 
@@ -620,66 +636,79 @@ def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) 
     # ==========================================================
     # Table 3 : Product quality and safety flags
     # ==========================================================
-    with pdf_doc.table(
-        col_widths=(8, 30, 150),
-        headings_style=headings_style,
-        line_height=4.5,
-        width=190,
-    ) as table:
+    with pdf_doc.unbreakable() as pdf_doc_table3:
+        with pdf_doc_table3.table(
+            col_widths=(8, 30, 150),
+            headings_style=headings_style,
+            line_height=4.5,
+            width=190,
+        ) as table:
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table3.set_font("NotoSerif", size=9)
 
-        headerRow = table.row()
-        headerRow.min_height = 10
-        headerRow.cell("ID")
-        headerRow.cell("Safety screen")
-        headerRow.cell("Safety / quality flags")
+            headerRow = table.row()
+            headerRow.min_height = 10
+            headerRow.cell("ID")
+            headerRow.cell("Safety screen")
+            headerRow.cell("Safety / quality flags")
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table3.set_font("NotoSerif", size=9)
 
-        for data_row in pdf_data.purification_df.to_dict(orient="records"):
-            row = table.row()
-            row.cell(str(data_row["ID"]))
-            row.cell(str(data_row["Safety screen"]))
-            row.cell(str(data_row["Safety / quality flags"]))
+            for data_row in pdf_data.purification_df.to_dict(orient="records"):
+                row = table.row()
+                row.cell(str(data_row["ID"]))
+                row.cell(str(data_row["Safety screen"]))
+                row.cell(str(data_row["Safety / quality flags"]))
 
     pdf_doc.ln(8)
 
     # ==========================================================
     # Table 4 : Energy and economics
     # ==========================================================
-    with pdf_doc.table(
-        col_widths=(8, 35, 28, 34, 22, 24, 20, 20),
-        headings_style=headings_style,
-        line_height=4.5,
-        width=190,
-    ) as table:
+    with pdf_doc.unbreakable() as pdf_doc_table4:
+        with pdf_doc_table4.table(
+            col_widths=(8, 35, 28, 34, 24, 24, 20, 20),
+            text_align=("LEFT", "LEFT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
+            headings_style=headings_style,
+            num_heading_rows=2,
+            line_height=4.5,
+            width=190,
+        ) as table:
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table4.set_font("NotoSerif", size=9)
 
-        headerRow = table.row()
-        headerRow.min_height = 10
-        headerRow.cell("ID")
-        headerRow.cell("Source")
-        headerRow.cell("Electricity (MWh/t product)")
-        headerRow.cell("Compression elec. (MWh/t)")
-        headerRow.cell("Thermal (MWh/t product)")
-        headerRow.cell("Cooling (MWh/t product)")
-        headerRow.cell("Cost (€/t product)")
-        headerRow.cell("CAPEX (€m)")
+            headerRow = table.row()
+            headerRow.min_height = 5
+            headerRow.cell("ID", rowspan=2)
+            headerRow.cell("Source", rowspan=2)
+            headerRow.cell("Electricity", align="C")
+            headerRow.cell("Compression elec.", align="C")
+            headerRow.cell("Thermal", align="C")
+            headerRow.cell("Cooling", align="C")
+            headerRow.cell("Cost", align="C")
+            headerRow.cell("CAPEX", align="C")
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            headerRow2_Units = table.row()
+            headerRow2_Units.min_height = 5
+            headerRow2_Units.cell("[MWh/t product]", align="C")
+            headerRow2_Units.cell("[MWh/t product]", align="C")
+            headerRow2_Units.cell("[MWh/t product]", align="C")
+            headerRow2_Units.cell("[MWh/t product]", align="C")
+            headerRow2_Units.cell("[€/t product]", align="C")
+            headerRow2_Units.cell("[€m]", align="C")
 
-        for data_row in pdf_data.purification_df.to_dict(orient="records"):
-            row = table.row()
-            row.cell(str(data_row["ID"]))
-            row.cell(str(data_row["Source"]))
-            row.cell(f'{data_row["Electricity (MWh/t product)"]:.3f}')
-            row.cell(f'{data_row["Compression electricity (MWh/t)"]:.3f}')
-            row.cell(f'{data_row["Thermal (MWh/t product)"]:.3f}')
-            row.cell(f'{data_row["Cooling (MWh/t product)"]:.3f}')
-            row.cell(f'{data_row["Cost (€/t product)"]:.1f}')
-            row.cell(f'{data_row["CAPEX (€m)"]:.1f}')
+            pdf_doc_table4.set_font("NotoSerif", size=9)
+
+            for data_row in pdf_data.purification_df.to_dict(orient="records"):
+                row = table.row()
+                row.cell(str(data_row["ID"]))
+                row.cell(str(data_row["Source"]))
+                row.cell(f'{data_row["Electricity (MWh/t product)"]:.3f}')
+                row.cell(f'{data_row["Compression electricity (MWh/t)"]:.3f}')
+                row.cell(f'{data_row["Thermal (MWh/t product)"]:.3f}')
+                row.cell(f'{data_row["Cooling (MWh/t product)"]:.3f}')
+                row.cell(f'{data_row["Cost (€/t product)"]:.1f}')
+                row.cell(f'{data_row["CAPEX (€m)"]:.1f}')
 
     pdf_doc.ln(8)
 
@@ -687,56 +716,58 @@ def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) 
     # ==========================================================
     # Table 5 : Connected stage handoff and balance checks
     # ==========================================================
-    with pdf_doc.table(
-        col_widths=(8, 22, 12, 12, 12, 12, 12, 23, 20),
-        headings_style=headings_style,
-        line_height=4.5,
-        num_heading_rows=3,
-        width=190,
-    ) as table:
+    with pdf_doc.unbreakable() as pdf_doc_table5:
+        with pdf_doc_table5.table(
+            col_widths=(8, 22, 12, 12, 12, 12, 12, 23, 20),
+            text_align=("LEFT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
+            headings_style=headings_style,
+            line_height=4.5,
+            num_heading_rows=3,
+            width=190,
+        ) as table:
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table5.set_font("NotoSerif", size=9)
 
-        headerRow = table.row()
-        headerRow.min_height = 5
-        headerRow.cell("ID", rowspan=2, align="C")
-        headerRow.cell("Capture\nwet-product CO₂", rowspan=2, align="C")
-        headerRow.cell("Feed", colspan=3, align="C")
-        headerRow.cell("Product CO₂", rowspan=2, colspan=2, align="C")
-        headerRow.cell("Purification loss", rowspan=2, align="C")
-        headerRow.cell("Balance error", rowspan=2, align="C")
+            headerRow = table.row()
+            headerRow.min_height = 5
+            headerRow.cell("ID", rowspan=2, align="C")
+            headerRow.cell("Capture\nwet-product CO₂", rowspan=2, align="C")
+            headerRow.cell("Feed", colspan=3, align="C")
+            headerRow.cell("Product CO₂", rowspan=2, colspan=2, align="C")
+            headerRow.cell("Purification loss", rowspan=2, align="C")
+            headerRow.cell("Balance error", rowspan=2, align="C")
 
-        headerRow2 = table.row()
-        headerRow2.min_height = 5
-        headerRow2.cell("CO₂", colspan=2, align="C")
-        headerRow2.cell("H₂O", align="C")
+            headerRow2 = table.row()
+            headerRow2.min_height = 5
+            headerRow2.cell("CO₂", colspan=2, align="C")
+            headerRow2.cell("H₂O", align="C")
 
-        headerRowUnit = table.row()
-        headerRowUnit.min_height = 5
-        headerRowUnit.cell("Units:")
-        headerRowUnit.cell("kt/y", align="C")
-        headerRowUnit.cell("kt/y", align="C")
-        headerRowUnit.cell("mol-%", align="C")
-        headerRowUnit.cell("mol-%", align="C")
-        headerRowUnit.cell("kt/y", align="C")
-        headerRowUnit.cell("mol-%", align="C")
-        headerRowUnit.cell("kt/y", align="C")
-        headerRowUnit.cell("")
+            headerRowUnit = table.row()
+            headerRowUnit.min_height = 5
+            headerRowUnit.cell("Units:")
+            headerRowUnit.cell("[kt/y]", align="C")
+            headerRowUnit.cell("[kt/y]", align="C")
+            headerRowUnit.cell("[mol-%]", align="C")
+            headerRowUnit.cell("[mol-%]", align="C")
+            headerRowUnit.cell("[kt/y]", align="C")
+            headerRowUnit.cell("[mol-%]", align="C")
+            headerRowUnit.cell("[kt/y]", align="C")
+            headerRowUnit.cell("")
 
 
-        pdf_doc.set_font("NotoSerif", size=9)
+            pdf_doc_table5.set_font("NotoSerif", size=9)
 
-        for data_row in pdf_data.handoff_rows:
-            row = table.row()
-            row.cell(str(data_row["ID"]))
-            row.cell(f'{data_row["Capture wet-product CO₂ (kt/y)"]:.1f}')
-            row.cell(f'{data_row["Purification feed CO₂ (kt/y)"]:.1f}')
-            row.cell(f'{data_row["Feed CO₂ (mol-%)"]:.1f}')
-            row.cell(f'{data_row["Feed H₂O (mol-%)"]:.1f}')
-            row.cell(f'{data_row["Product CO₂ (kt/y)"]:.1f}')
-            row.cell(f'{data_row["Product CO₂ (mol-%)"]:.2f}')
-            row.cell(f'{data_row["Purification loss (kt/y)"]:.2f}')
-            row.cell(f'{data_row["Balance error"]:.2E}')
+            for data_row in pdf_data.handoff_rows:
+                row = table.row()
+                row.cell(str(data_row["ID"]))
+                row.cell(f'{data_row["Capture wet-product CO₂ (kt/y)"]:.1f}')
+                row.cell(f'{data_row["Purification feed CO₂ (kt/y)"]:.1f}')
+                row.cell(f'{data_row["Feed CO₂ (mol-%)"]:.1f}')
+                row.cell(f'{data_row["Feed H₂O (mol-%)"]:.1f}')
+                row.cell(f'{data_row["Product CO₂ (kt/y)"]:.1f}')
+                row.cell(f'{data_row["Product CO₂ (mol-%)"]:.2f}')
+                row.cell(f'{data_row["Purification loss (kt/y)"]:.2f}')
+                row.cell(f'{data_row["Balance error"]:.2E}')
 
     pdf_doc.ln(8)
 
@@ -905,9 +936,9 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
     with pdf_doc.table(
         align="LEFT",
         col_widths=(85, 45),
+        text_align=("LEFT", "CENTER"),
         width=130,
         line_height=5,
-        text_align=("LEFT", "CENTER"),
         headings_style=headings_style,
     ) as table:
 
@@ -946,21 +977,21 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
             headerRow.cell("From")
             headerRow.cell("To")
             headerRow.cell("Asset basis")
-            headerRow.cell("3D route\n(km)")
-            headerRow.cell("Plan route\n(km)")
-            headerRow.cell("Elev. ΔZ\n(m)")
+            headerRow.cell("3D route\n(km)", align="C")
+            headerRow.cell("Plan route\n(km)", align="C")
+            headerRow.cell("Elev. ΔZ\n(m)", align="C")
 
             pdf_table1.set_font("NotoSerif", size=9)
             for data_row in pdf_data.transport_df.to_dict(orient="records"):
                 row = table.row()
-                row.cell(str(data_row["Owner route"]))
+                row.cell(str(data_row["Owner route"]), align="CENTER")
                 row.cell(str(data_row["Segment"]))
                 row.cell(str(data_row["From"]))
                 row.cell(str(data_row["To"]))
                 row.cell(str(data_row["Asset basis"]))
-                row.cell(f'{data_row["3D route (km)"]:.3f}')
-                row.cell(f'{data_row["Plan route (km)"]:.3f}')
-                row.cell(f'{data_row["Elevation ΔZ (m)"]:+.1f}')
+                row.cell(f'{data_row["3D route (km)"]:.3f}', align="RIGHT")
+                row.cell(f'{data_row["Plan route (km)"]:.3f}', align="RIGHT")
+                row.cell(f'{data_row["Elevation ΔZ (m)"]:+.1f}', align="RIGHT")
 
     pdf_doc.ln(8)
 
@@ -974,20 +1005,32 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
 
         with pdf_table2.table(
             col_widths=(28, 25, 25, 28, 30, 25, 25),
+            text_align=("CENTER", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
             headings_style=headings_style,
             line_height=4.5,
+            num_heading_rows=2,
             width=190,
         ) as table:
 
             headerRow = table.row()
-            headerRow.min_height = 10
-            headerRow.cell("Owner route")
-            headerRow.cell("CO₂ flow\n(Mt/y)")
-            headerRow.cell("Total stream\n(Mt/y)")
-            headerRow.cell("CO₂ fraction\n(%)")
-            headerRow.cell("PR density\n(kg/m³)")
-            headerRow.cell("PR Z\n(-)")
-            headerRow.cell("EOS P-ref\n(bar)")
+            headerRow.min_height = 5
+            headerRow.cell("Owner route", rowspan=2)
+            headerRow.cell("CO₂ flow", align="C")
+            headerRow.cell("Total stream", align="C")
+            headerRow.cell("CO₂ fraction", align="C")
+            headerRow.cell("PR density", align="C")
+            headerRow.cell("PR Z", align="C")
+            headerRow.cell("EOS P-ref", align="C")
+
+            headerRow2_units = table.row()
+            headerRow2_units.min_height = 5
+            headerRow2_units.cell("[Mt/y]", align="C")
+            headerRow2_units.cell("[Mt/y]", align="C")
+            headerRow2_units.cell("[%]", align="C")
+            headerRow2_units.cell("[kg/m³]", align="C")
+            headerRow2_units.cell("[-]", align="C")
+            headerRow2_units.cell("[bar]", align="C")
+
 
             for data_row in pdf_data.transport_df.to_dict(orient="records"):
                 row = table.row()
@@ -1012,6 +1055,7 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
 
         with pdf_table3.table(
             col_widths=(28, 23, 60, 20, 20, 20),
+            text_align=("CENTER", "LEFT", "LEFT", "RIGHT", "RIGHT", "RIGHT"),
             headings_style=headings_style,
             line_height=4.5,
             width=190,
@@ -1019,12 +1063,12 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
 
             headerRow = table.row()
             headerRow.min_height = 10
-            headerRow.cell("Owner route")
-            headerRow.cell("Diameter")
-            headerRow.cell("Material")
-            headerRow.cell("Wall\n(mm)")
-            headerRow.cell("Steel\n(t)")
-            headerRow.cell("Velocity\n(m/s)")
+            headerRow.cell("Owner route", align="C")
+            headerRow.cell("Diameter", align="C")
+            headerRow.cell("Material", align="C")
+            headerRow.cell("Wall\n(mm)", align="C")
+            headerRow.cell("Steel\n(t)", align="C")
+            headerRow.cell("Velocity\n(m/s)", align="C")
 
             for data_row in pdf_data.transport_df.to_dict(orient="records"):
                 row = table.row()
@@ -1047,19 +1091,29 @@ def generate_pdf_section_transport(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> 
 
         with pdf_table4.table(
             col_widths=(28, 25, 25, 25, 25, 20, 20),
+            text_align=("CENTER", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
             headings_style=headings_style,
             line_height=4.5,
+            num_heading_rows=2,
             width=190,
         ) as table:
 
             headerRow = table.row()
             headerRow.min_height = 10
-            headerRow.cell("Owner route")
-            headerRow.cell("Friction ΔP\n(bar)")
-            headerRow.cell("Elevation ΔP\n(bar)")
-            headerRow.cell("Net ΔP\n(bar)")
-            headerRow.cell("Minimum P\n(bar)")
-            headerRow.cell("CAPEX\n(€m)")
+            headerRow.cell("Owner route", rowspan=2, align="C")
+            headerRow.cell("Friction ΔP", align="C")
+            headerRow.cell("Elevation ΔP", align="C")
+            headerRow.cell("Net ΔP", align="C")
+            headerRow.cell("Minimum P", align="C")
+            headerRow.cell("CAPEX", align="C")
+            
+            headerRow2_units = table.row()
+            headerRow2_units.min_height = 5
+            headerRow2_units.cell("[bar]", align="C")
+            headerRow2_units.cell("[bar]", align="C")
+            headerRow2_units.cell("[bar]", align="C")
+            headerRow2_units.cell("[bar]", align="C")
+            headerRow2_units.cell("[€m]", align="C")
 
             for data_row in pdf_data.transport_df.to_dict(orient="records"):
                 row = table.row()
@@ -1167,8 +1221,8 @@ def generate_pdf_section_environmental_study(pdf_doc: PDF, pdf_data: PDF_REPORT_
     with pdf_doc.table(
         align="LEFT",
         col_widths=(55, 45),
-        width=100,
         text_align=("L", "R"),
+        width=100,
         line_height=5,
         headings_style=headings_style
     ) as table:
@@ -1219,8 +1273,8 @@ def generate_pdf_section_environmental_study(pdf_doc: PDF, pdf_data: PDF_REPORT_
     with pdf_doc.table(
         align="LEFT",
         col_widths=(45, 50, 50),
-        width=100,
         text_align=("L", "R", "R"),
+        width=100,
         line_height=5,
         headings_style=headings_style,
     ) as table:
@@ -1277,25 +1331,31 @@ def generate_pdf_section_environmental_study(pdf_doc: PDF, pdf_data: PDF_REPORT_
     with pdf_doc.unbreakable() as pdf_table:
 
         with pdf_table.table(
-            col_widths=(30, 30, 30, 25, 30),
+            col_widths=(40, 25, 25, 25, 30),
+            text_align=("LEFT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"),
             headings_style=headings_style,
             line_height=4.5,
+            num_heading_rows=2,
             width=190,
         ) as table:
 
             header = table.row()
-            header.min_height = 12
+            header.min_height = 5
+            header.cell("Alternative mode", rowspan=2, align="C")
+            header.cell("Mode", align="C")
+            header.cell("Pipeline", align="C")
+            header.cell("Reduction", align="C")
+            header.cell("Avoided emissions", align="C")
 
-            header.cell("Alternative\nmode")
-            header.cell("Mode\n(g CO₂-eq/tkm)")
-            header.cell("Pipeline\n(g CO₂-eq/tkm)")
-            header.cell("Reduction\n(%)")
-            header.cell("Avoided emissions\n(t CO₂-eq/y)")
+            header_units = table.row()
+            header_units.min_height = 5
+            header_units.cell("[g CO₂-eq/tkm]", align="C")
+            header_units.cell("[g CO₂-eq/tkm]", align="C")
+            header_units.cell("[%]", align="C")
+            header_units.cell("[t CO₂-eq/y]", align="C")
 
             for data_row in pdf_data.summary["environmental_transport_benchmarks"]:
-
                 row = table.row()
-
                 row.cell(str(data_row["mode"]))
                 row.cell(f'{data_row["mode_gco2e_per_tkm"]:.1f}')
                 row.cell(f'{data_row["pipeline_gco2e_per_tkm_including_construction"]:.1f}')
@@ -1396,9 +1456,9 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
                 row = table.row()
                 row.cell(str(data_row["source_id"]))
                 row.cell(str(data_row["capture_technology"]))
-                row.cell(f"{(data_row["capture_rate"] * 100):.1f}%")
+                row.cell(f"{(data_row["capture_rate"] * 100):.1f}%", align="C")
                 row.cell(str(data_row["purification_train"]))
-                row.cell(f"{(data_row["purification_recovery"] * 100):.1f}%")
+                row.cell(f"{(data_row["purification_recovery"] * 100):.1f}%", align="C")
 
     pdf_doc.ln(8)
 
@@ -1540,21 +1600,30 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
 
         with pdf_table4.table(
             col_widths=(20, 5, 5, 5, 5, 5),
-            # text_align=("L", "C", "C", "L", "L"),
+            text_align=("L", "R", "R", "R", "R", "R"),
             headings_style=headings_style,
+            num_heading_rows=2,
             line_height=5,
             width=190,
         ) as table:
 
             pdf_table4.set_font("NotoSerif", size=9)
             headerRow = table.row()
-            headerRow.min_height = 10
-            headerRow.cell("Material", align="C")
-            headerRow.cell("SMYS\n(MPa)", align="C")
-            headerRow.cell("Wall min\n(mm)", align="C")
-            headerRow.cell("Wall max\n(mm)", align="C")
-            headerRow.cell("Steel\n(t)")
-            headerRow.cell("Material carbon\n(t CO₂-eq)")
+            headerRow.min_height = 5
+            headerRow.cell("Material", rowspan=2, align="C")
+            headerRow.cell("SMYS", align="C")
+            headerRow.cell("Wall min", align="C")
+            headerRow.cell("Wall max", align="C")
+            headerRow.cell("Steel", align="C")
+            headerRow.cell("Material carbon", align="C")
+            
+            headerRow2_units = table.row()
+            headerRow2_units.min_height = 5
+            headerRow2_units.cell("[MPa]", align="C")
+            headerRow2_units.cell("[mm]", align="C")
+            headerRow2_units.cell("[mm]", align="C")
+            headerRow2_units.cell("[t]", align="C")
+            headerRow2_units.cell("[t CO₂-eq]", align="C")
 
             pdf_table4.set_font("NotoSerif", size=11)
             for _, row_data in pdf_data.display_comparison[columns].iterrows():
@@ -1579,7 +1648,7 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
 
         with pdf_table4.table(
             col_widths=(20, 5, 5, 5, 5, 5),
-            # text_align=("L", "C", "C", "L", "L"),
+            text_align=("L", "R", "R", "R", "R", "R"),
             headings_style=headings_style,
             line_height=5,
             width=190,
@@ -1589,11 +1658,11 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
             headerRow = table.row()
             headerRow.min_height = 10
             headerRow.cell("Material", align="C")
-            headerRow.cell("Pipeline CAPEX\n(€m)")
-            headerRow.cell("Chain cost\n(€/t received)")
-            headerRow.cell("Chain cost\n(€/t avoided)")
-            headerRow.cell("Annual value headroom\n(€m/y)")
-            headerRow.cell("Simple payback\n(y)")
+            headerRow.cell("Pipeline CAPEX\n[€m]", align="C")
+            headerRow.cell("Chain cost\n[€/t received]", align="C")
+            headerRow.cell("Chain cost\n[€/t avoided]", align="C")
+            headerRow.cell("Annual value headroom\n[€m/y]", align="C")
+            headerRow.cell("Simple payback\n[y]", align="C")
 
             pdf_table4.set_font("NotoSerif", size=11)
             for _, row_data in pdf_data.display_comparison[columns].iterrows():
