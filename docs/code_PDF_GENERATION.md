@@ -20,7 +20,7 @@ generate_pdf_report(...) is the main entry point
 
 The generation is segmented in sections corresponding to the sections in the PDF and in the interface. Their is always a new page between sections (except for the first one "owerview"). Each section call it's own new page.
 
-For title and sub title, their are two function to manage them, including : addint them to summary, managing the font (! doesn't reset the font afterward), and counting the number of tittle / subtitle for coherent index
+For title and sub title, their are two function to manage them, including : adding them to summary, managing the font (! doesn't reset the font afterward), and counting the number of title / subtitle for coherent index
 
 ## General things to know
 

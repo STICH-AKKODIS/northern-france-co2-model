@@ -350,7 +350,7 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
         # borders_layout="NO_HORIZONTAL_LINES",
         # cell_fill_color=(224, 235, 255),
         # cell_fill_mode=TableCellFillMode.ROWS,
-        col_widths=(8, 40, 15, 30, 20),
+        col_widths=(6, 30, 15, 30, 20, 20),
         headings_style=headings_style,
         line_height=6,
         # text_align=("LEFT"),
@@ -364,6 +364,7 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
         headerRow.cell("Source")
         headerRow.cell("Sector")
         headerRow.cell("Capture technology")
+        headerRow.cell("Calculation")
         headerRow.cell("Maturity")
 
         
@@ -375,6 +376,7 @@ def generate_pdf_section_capture(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -> No
             row.cell(str(data_row["Source"]))
             row.cell(str(data_row["Sector"]))
             row.cell(str(data_row["Capture technology"]))
+            row.cell(str(data_row["Calculation"].replace("_", " ")))
             row.cell(str(data_row["Maturity"]))
 
     pdf_doc.ln(8)   # vertical space between tables
@@ -678,6 +680,63 @@ def generate_pdf_section_purification(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) 
             row.cell(f'{data_row["Cooling (MWh/t product)"]:.3f}')
             row.cell(f'{data_row["Cost (€/t product)"]:.1f}')
             row.cell(f'{data_row["CAPEX (€m)"]:.1f}')
+
+    pdf_doc.ln(8)
+
+    
+    # ==========================================================
+    # Table 5 : Connected stage handoff and balance checks
+    # ==========================================================
+    with pdf_doc.table(
+        col_widths=(8, 22, 12, 12, 12, 12, 12, 23, 20),
+        headings_style=headings_style,
+        line_height=4.5,
+        num_heading_rows=3,
+        width=190,
+    ) as table:
+
+        pdf_doc.set_font("NotoSerif", size=9)
+
+        headerRow = table.row()
+        headerRow.min_height = 5
+        headerRow.cell("ID", rowspan=2, align="C")
+        headerRow.cell("Capture\nwet-product CO₂", rowspan=2, align="C")
+        headerRow.cell("Feed", colspan=3, align="C")
+        headerRow.cell("Product CO₂", rowspan=2, colspan=2, align="C")
+        headerRow.cell("Purification loss", rowspan=2, align="C")
+        headerRow.cell("Balance error", rowspan=2, align="C")
+
+        headerRow2 = table.row()
+        headerRow2.min_height = 5
+        headerRow2.cell("CO₂", colspan=2, align="C")
+        headerRow2.cell("H₂O", align="C")
+
+        headerRowUnit = table.row()
+        headerRowUnit.min_height = 5
+        headerRowUnit.cell("Units:")
+        headerRowUnit.cell("kt/y", align="C")
+        headerRowUnit.cell("kt/y", align="C")
+        headerRowUnit.cell("mol-%", align="C")
+        headerRowUnit.cell("mol-%", align="C")
+        headerRowUnit.cell("kt/y", align="C")
+        headerRowUnit.cell("mol-%", align="C")
+        headerRowUnit.cell("kt/y", align="C")
+        headerRowUnit.cell("")
+
+
+        pdf_doc.set_font("NotoSerif", size=9)
+
+        for data_row in pdf_data.handoff_rows:
+            row = table.row()
+            row.cell(str(data_row["ID"]))
+            row.cell(f'{data_row["Capture wet-product CO₂ (kt/y)"]:.1f}')
+            row.cell(f'{data_row["Purification feed CO₂ (kt/y)"]:.1f}')
+            row.cell(f'{data_row["Feed CO₂ (mol-%)"]:.1f}')
+            row.cell(f'{data_row["Feed H₂O (mol-%)"]:.1f}')
+            row.cell(f'{data_row["Product CO₂ (kt/y)"]:.1f}')
+            row.cell(f'{data_row["Product CO₂ (mol-%)"]:.2f}')
+            row.cell(f'{data_row["Purification loss (kt/y)"]:.2f}')
+            row.cell(f'{data_row["Balance error"]:.2E}')
 
     pdf_doc.ln(8)
 
@@ -1135,8 +1194,13 @@ def generate_pdf_section_environmental_study(pdf_doc: PDF, pdf_data: PDF_REPORT_
         ],
         [
             "Thermal",
-            f"{pdf_data.summary['environmental_capture_steam_gj_per_year'] / 1000:.1f} TJ/y",
+            f"N/A",
             f"{pdf_data.summary['environmental_purification_thermal_mwh_per_year'] / 1000:.1f} GWhth/y",
+        ],
+        [
+            "Steam",
+            f"{pdf_data.summary['environmental_capture_steam_gj_per_year'] / 1000:.1f} TJ/y",
+            f"N/A",
         ],
         [
             "Cooling",
@@ -1499,7 +1563,7 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
                 row.cell(f"{row_data['SMYS (MPa)']:.0f}")
                 row.cell(f"{row_data['Wall min (mm)']:.2f}")
                 row.cell(f"{row_data['Wall max (mm)']:.2f}")
-                row.cell(f"{row_data['Steel (t)']:.1f}")
+                row.cell(f"{row_data['Steel (t)']:.0f}")
                 row.cell(f"{row_data['Material carbon (t CO₂-eq)']:.1f}")
         pdf_table4.ln(8)
 
@@ -1536,10 +1600,10 @@ def generate_pdf_section_decisionLab(pdf_doc: PDF, pdf_data: PDF_REPORT_INPUT) -
                 row = table.row()
                 row.cell(str(row_data["Material"]))
                 row.cell(f"{row_data['Pipeline CAPEX (€m)']:.1f}")
-                row.cell(f"{row_data['Chain cost (€/t received)']:.4f}")
-                row.cell(f"{row_data['Chain cost (€/t avoided)']:.4f}")
+                row.cell(f"{row_data['Chain cost (€/t received)']:.2f}")
+                row.cell(f"{row_data['Chain cost (€/t avoided)']:.2f}")
                 row.cell(f"{row_data['Annual value headroom (€m/y)']:.2f}")
-                row.cell(f"{row_data['Simple payback (y)']:.1f}")
+                row.cell(f"{row_data['Simple payback (y)']:.1f}" if not pd.isna(row_data['Simple payback (y)']) else 'N/A')
     pdf_doc.ln(8)
     
     # ==========================================================

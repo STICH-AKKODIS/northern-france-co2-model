@@ -1173,11 +1173,10 @@ with tabs[0]:
         [
             {
                 "ID": row["source_id"],
-                "Calculation": row["capture_calculation_method"].replace("_", " ").title(),
                 "Source": row["source_name"],
                 "Sector": SECTOR_LABELS[row["sector"]],
                 "Capture technology": row["capture_technology"],
-                "Method": row["capture_calculation_method"].replace("_", " ").title(),
+                "Calculation": row["capture_calculation_method"].replace("_", " ").title(),
                 "Emissions basis (kt/y)": row["emissions_basis_tpy"] / 1000.0,
                 "Captured (kt/y)": row["captured_before_purification_tpy"] / 1000.0,
                 "Capture rate": row["capture_rate"],
@@ -1319,8 +1318,8 @@ with tabs[1]:
         },
     )
 
+    handoff_rows = []
     with st.expander("Connected stage handoff and balance checks", expanded=True):
-        handoff_rows = []
         for row in active_rows:
             feed_y = row.get("purification_feed_composition_mol_fraction", {})
             product_y = row.get("purification_product_composition_mol_fraction", {})
@@ -2460,6 +2459,7 @@ if st.session_state.generate_report_pdf_check and run_clicked:
     pdf_data.cost_figure = cost_figure(summary)
 
     pdf_data.purification_df = purification_df
+    pdf_data.handoff_rows = handoff_rows
 
     pdf_data.transport_df = transport_df
     pdf_data.pipeline_figure = pipeline_figure(inputs, result)
