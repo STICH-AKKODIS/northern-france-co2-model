@@ -34,6 +34,11 @@ from north_co2_model.model import (
     run_custom_scenario,
 )
 
+from north_co2_model.pdf_reporting import (
+    PDF_REPORT_INPUT,
+    generate_pdf_report
+)
+
 
 st.set_page_config(
     page_title="Northern France CO₂ Model",
@@ -684,6 +689,7 @@ _load_css()
 inputs = get_inputs()
 finance_defaults = inputs.config["finance"]
 
+
 with st.sidebar:
     st.markdown(
         """
@@ -837,12 +843,21 @@ with st.sidebar:
     trajectory_run_requested = bool(
         st.session_state.pop("trajectory_run_requested", False)
     )
+    st.session_state.generate_report_pdf_check = st.checkbox(
+        "Print PDF report", 
+        width="stretch",
+        value=False,
+        key="checkbox_pdf_print"
+        )
+
     run_clicked = st.button(
         "▶  Run selected scenario",
         type="primary",
         width="stretch",
         disabled=not active_ids,
     ) or trajectory_run_requested
+
+    download_pdf_button_placeholder = st.empty()    # placeholder to keep the emplacement for the pdf report download button
     st.markdown(
         """
         <div class="scope-note">
@@ -1134,6 +1149,7 @@ with st.expander("Executive decision gates", expanded=True):
     )
     st.dataframe(pd.DataFrame(decision_rows), hide_index=True, width="stretch")
 
+
 tabs = st.tabs(
     [
         "1  Capture",
@@ -1157,11 +1173,10 @@ with tabs[0]:
         [
             {
                 "ID": row["source_id"],
-                "Calculation": row["capture_calculation_method"].replace("_", " ").title(),
                 "Source": row["source_name"],
                 "Sector": SECTOR_LABELS[row["sector"]],
                 "Capture technology": row["capture_technology"],
-                "Method": row["capture_calculation_method"].replace("_", " ").title(),
+                "Calculation": row["capture_calculation_method"].replace("_", " ").title(),
                 "Emissions basis (kt/y)": row["emissions_basis_tpy"] / 1000.0,
                 "Captured (kt/y)": row["captured_before_purification_tpy"] / 1000.0,
                 "Capture rate": row["capture_rate"],
@@ -1303,8 +1318,8 @@ with tabs[1]:
         },
     )
 
+    handoff_rows = []
     with st.expander("Connected stage handoff and balance checks", expanded=True):
-        handoff_rows = []
         for row in active_rows:
             feed_y = row.get("purification_feed_composition_mol_fraction", {})
             product_y = row.get("purification_product_composition_mol_fraction", {})
@@ -2413,3 +2428,61 @@ with tabs[5]:
         file_name=f"{result.scenario}_material_decision_table.csv",
         mime="text/csv",
     )
+
+
+if "pdf_ready" not in st.session_state:
+    st.session_state.pdf_ready = False
+
+st.session_state.setdefault("pdf_bytes", None)
+
+# Reset old generated report if we don't generate a new one
+if not st.session_state.generate_report_pdf_check:
+    st.session_state.pdf_bytes = None
+
+
+if st.session_state.generate_report_pdf_check and run_clicked:
+    # generate_report_pdf_check = bool(True)
+    pdf_data = PDF_REPORT_INPUT()
+
+    pdf_data.scenarioLabel = selected_label
+    pdf_data.scenario = SCENARIOS[selected_label]
+
+    pdf_data.inputs = inputs
+    pdf_data.result = result
+    pdf_data.summary = summary
+    pdf_data.session_state = st.session_state
+    pdf_data.carbon_value = carbon_value
+
+    pdf_data.decision_rows = decision_rows
+
+    pdf_data.capture_df = capture_df
+    pdf_data.cost_figure = cost_figure(summary)
+
+    pdf_data.purification_df = purification_df
+    pdf_data.handoff_rows = handoff_rows
+
+    pdf_data.transport_df = transport_df
+    pdf_data.pipeline_figure = pipeline_figure(inputs, result)
+
+    pdf_data.env_fig = env_fig
+
+    pdf_data.benchmark_df = benchmark_df
+
+    pdf_data.baseline_result = baseline_result
+    pdf_data.material_fig = material_fig
+    pdf_data.display_comparison = display_comparison
+    pdf_data.sensitivity_fig = sensitivity_fig
+
+    # generate the report and store it in the st session to be download after
+    st.session_state.pdf_bytes = generate_pdf_report(pdf_data)
+
+
+if st.session_state.generate_report_pdf_check and st.session_state.pdf_bytes is not None:
+    with download_pdf_button_placeholder:
+        st.download_button(
+            "Download PDF report",
+            st.session_state.pdf_bytes,
+            file_name="STICH_report.pdf",
+            mime="application/pdf",
+            type="primary",
+        )
